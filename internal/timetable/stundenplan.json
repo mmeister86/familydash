@@ -16,7 +16,7 @@
         ["13:10", "13:55"]
       ],
       "days": {
-        "Mo": ["Sport / Eislaufen", "Deutsch", "Deutsch", "Mathe", "Englisch", "Sachunterricht"],
+        "Mo": ["Sport", "Deutsch", "Deutsch", "Mathe", "Englisch", "Sachunterricht"],
         "Di": ["Deutsch", "Musik", "Mathe", { "A": "Schulgarten", "B": "Sachunterricht" }, "Religion", "Sport"],
         "Mi": ["Englisch", "Mathe", "Sachunterricht", "Deutsch", { "A": "Werken", "B": "Kunst" }, { "A": "Werken", "B": "Kunst" }],
         "Do": ["Deutsch", "Deutsch", "Mathe", "Sport", "Kunst"],
@@ -25,6 +25,17 @@
       "extra": [
         { "day": "Di", "start": "14:00", "end": "15:00", "subject": "Kreativwerkstatt", "tag": "GTA" },
         { "day": "Do", "start": "14:00", "end": "15:00", "subject": "Ballspiele", "tag": "GTA" }
+      ],
+      "dated": [
+        {
+          "lesson": 1,
+          "to": 3,
+          "subject": "Eislaufen",
+          "dates": [
+            "2026-11-02", "2026-11-23", "2026-12-14", "2027-01-11",
+            "2027-01-25", "2027-02-22", "2027-03-01", "2027-03-08"
+          ]
+        }
       ],
       "noSchool": [
         { "from": "2026-10-12", "to": "2026-10-24", "name": "Herbstferien" },

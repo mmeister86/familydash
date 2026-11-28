@@ -3,6 +3,7 @@ package timetable
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 	"time"
 )
@@ -70,7 +71,7 @@ func TestSwitchesAfterLastLesson(t *testing.T) {
 	}
 	// Friday afternoon → Monday
 	c := plan(t).Build(at("2026-10-02 13:00"), berlin)[0]
-	if c.Day.Date != "2026-10-05" || subjects(c)[0] != "Sport / Eislaufen" {
+	if c.Day.Date != "2026-10-05" || subjects(c)[0] != "Sport" {
 		t.Fatalf("friday → %s %v", c.Day.Date, subjects(c))
 	}
 }
@@ -223,5 +224,58 @@ func TestDaysWeek(t *testing.T) {
 	sat := days[4] // 2026-10-03
 	if sat.Date != "2026-10-03" || sat.Lessons == nil || len(sat.Lessons) != 0 {
 		t.Errorf("saturday = %+v", sat)
+	}
+}
+
+func TestIceSkatingOnClass3Dates(t *testing.T) {
+	week := func(date string) []string {
+		days := plan(t).Days(at(date+" 07:00"), 1, berlin)["Hannah"]
+		var out []string
+		for _, l := range days[0].Lessons {
+			out = append(out, l.Subject)
+		}
+		return out
+	}
+	// Kl. 3 skates lessons 1–3 on 23.11. and 14.12.; Kl. 3II's Mondays (30.11.) are regular
+	skating := "Eislaufen Mathe Englisch Sachunterricht"
+	regular := "Sport Deutsch Deutsch Mathe Englisch Sachunterricht"
+	for date, want := range map[string]string{
+		"2026-11-23": skating,
+		"2026-11-30": regular,
+		"2026-12-14": skating,
+		"2027-03-08": skating,
+		"2027-03-15": regular,
+	} {
+		if got := strings.Join(week(date), " "); got != want {
+			t.Errorf("%s: %s, want %s", date, got, want)
+		}
+	}
+	// the wall card on Friday afternoon already shows Monday's ice skating as one block
+	c := plan(t).Build(at("2026-11-20 14:00"), berlin)[0]
+	if l := c.Day.Lessons[0]; c.Day.Date != "2026-11-23" || l.Subject != "Eislaufen" || l.Start != "08:15" || l.End != "10:50" || l.Nr != 1 {
+		t.Fatalf("friday → %s %+v", c.Day.Date, c.Day.Lessons)
+	}
+}
+
+func TestDatedRemovesAndAdds(t *testing.T) {
+	c := Child{
+		Periods: [][2]string{{"08:00", "08:45"}, {"09:00", "09:45"}},
+		Days:    map[string][]Slot{"Mo": {{A: "Sport", B: "Sport"}}},
+		Dated: []Dated{
+			{Lesson: 1, Subject: "", Dates: []string{"2026-11-30"}},
+			{Lesson: 2, Subject: "Ausflug", Dates: []string{"2026-11-30"}},
+		},
+	}
+	ls := c.lessonsOn(at("2026-11-30 00:00"))
+	if len(ls) != 1 || ls[0].Subject != "Ausflug" || ls[0].Start != "09:00" {
+		t.Fatalf("lessons %+v", ls)
+	}
+}
+
+func TestDatedNeedsLesson(t *testing.T) {
+	p := t.TempDir() + "/plan.json"
+	os.WriteFile(p, []byte(`{"children":[{"name":"X","dated":[{"subject":"Eislaufen","dates":["2026-11-23"]}]}]}`), 0o644)
+	if _, err := Load(p); err == nil {
+		t.Fatal("missing lesson accepted")
 	}
 }
