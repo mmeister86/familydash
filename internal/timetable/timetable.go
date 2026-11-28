@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -40,6 +41,19 @@ type Child struct {
 	WeekA    string  `json:"weekA,omitempty"`
 	Extra    []Extra `json:"extra,omitempty"`
 	NoSchool []Range `json:"noSchool,omitempty"`
+	// Dated changes single lessons on given dates, e.g. ice skating instead
+	// of PE on the Mondays the class has the rink.
+	Dated []Dated `json:"dated,omitempty"`
+}
+
+// Dated sets lesson n (1-based) to Subject on each of Dates ("" = free).
+// With To, lessons Lesson…To become one block, e.g. three periods of ice
+// skating from the start of lesson 1 to the end of lesson 3.
+type Dated struct {
+	Dates   []string `json:"dates"`
+	Lesson  int      `json:"lesson"`
+	To      int      `json:"to,omitempty"`
+	Subject string   `json:"subject"`
 }
 
 // Slot is one lesson: a plain subject ("Mathe"), or {"A": "Werken", "B": "Kunst"}
@@ -153,6 +167,19 @@ func Load(path string) (*File, error) {
 				return nil, fmt.Errorf("stundenplan %s: unbekannter Wochentag %q", c.Name, e.Day)
 			}
 		}
+		for _, d := range c.Dated {
+			if d.Lesson < 1 {
+				return nil, fmt.Errorf("stundenplan %s: dated: \"lesson\" fehlt", c.Name)
+			}
+			if d.To != 0 && d.To < d.Lesson {
+				return nil, fmt.Errorf("stundenplan %s: dated: \"to\" vor \"lesson\"", c.Name)
+			}
+			for _, date := range d.Dates {
+				if _, err := time.Parse("2006-01-02", date); err != nil {
+					return nil, fmt.Errorf("stundenplan %s: dated: %w", c.Name, err)
+				}
+			}
+		}
 	}
 	return &f, nil
 }
@@ -233,6 +260,7 @@ func (c *Child) lessonsOn(d time.Time) []besteschule.Lesson {
 			out = append(out, l)
 		}
 	}
+	out = c.applyDated(out, date)
 	for _, e := range c.Extra {
 		if wd, _ := weekdayOf(e.Day); wd == d.Weekday() {
 			out = append(out, besteschule.Lesson{Start: e.Start, End: e.End, Subject: e.Subject, Room: e.Room, Tag: e.Tag})
@@ -240,6 +268,28 @@ func (c *Child) lessonsOn(d time.Time) []besteschule.Lesson {
 	}
 	sortLessons(out)
 	return out
+}
+
+// applyDated replaces the lessons that differ on date: lessons Lesson…To
+// go, and unless Subject is "" one lesson spanning them takes their place.
+func (c *Child) applyDated(ls []besteschule.Lesson, date string) []besteschule.Lesson {
+	for _, d := range c.Dated {
+		if !slices.Contains(d.Dates, date) {
+			continue
+		}
+		lo, hi := d.Lesson, max(d.To, d.Lesson)
+		ls = slices.DeleteFunc(ls, func(l besteschule.Lesson) bool { return lo <= l.Nr && l.Nr <= hi })
+		subject := strings.TrimSpace(d.Subject)
+		if subject == "" {
+			continue
+		}
+		l := besteschule.Lesson{Nr: lo, Subject: subject}
+		if lo <= len(c.Periods) {
+			l.Start, l.End = c.Periods[lo-1][0], c.Periods[min(hi, len(c.Periods))-1][1]
+		}
+		ls = append(ls, l)
+	}
+	return ls
 }
 
 // isBWeek counts whole weeks between the Monday of WeekA and d's Monday.
