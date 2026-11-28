@@ -101,6 +101,8 @@ func Build(raw *Raw, now time.Time, loc *time.Location, only []string, fixes ...
 			ctx = newStudentCtx(st, raw.Groups[s.ID])
 		}
 		s.Day = pickDay(tt, raw.Substitutions, ctx, now, today)
+		cls, known := studentClass(st, raw.Groups[s.ID])
+		s.Day.Notices = noticesFor(s.Day.Notices, cls, known)
 		s.Homework, s.Exams = journalEntries(raw.Journal[s.ID], today)
 		out = append(out, s)
 	}
@@ -812,9 +814,12 @@ func BuildDays(raw *Raw, from time.Time, n int, loc *time.Location, only []strin
 		if multi {
 			ctx = newStudentCtx(st, raw.Groups[s.ID])
 		}
+		cls, known := studentClass(st, raw.Groups[s.ID])
 		days := make([]Day, 0, n)
 		for i := 0; i < n; i++ {
-			days = append(days, buildDay(tt, raw.Substitutions, ctx, start.AddDate(0, 0, i)))
+			day := buildDay(tt, raw.Substitutions, ctx, start.AddDate(0, 0, i))
+			day.Notices = noticesFor(day.Notices, cls, known)
+			days = append(days, day)
 		}
 		out[s.Name] = days
 	}
