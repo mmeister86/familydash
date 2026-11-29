@@ -62,6 +62,7 @@ type Scene struct {
 // Preview forces one scene onto the wall until Until (unix millis).
 type Preview struct {
 	SceneID string   `json:"sceneId"`
+	Name    string   `json:"name,omitempty"` // set for drafts, which the feed does not list
 	Until   int64    `json:"until"`
 	Widgets []Widget `json:"widgets"`
 }
@@ -106,6 +107,7 @@ type sceneJSON struct {
 
 type previewJSON struct {
 	SceneID string       `json:"sceneId"`
+	Name    string       `json:"name"`
 	Until   int64        `json:"until"`
 	Widgets []widgetJSON `json:"widgets"`
 }
@@ -207,21 +209,14 @@ func validateFeed(raw feedJSON) (Feed, error) {
 		if strings.TrimSpace(raw.Preview.SceneID) == "" {
 			return Feed{}, scenesErr("preview needs a sceneId")
 		}
-		known := false
-		for _, scene := range feed.Scenes {
-			if scene.ID == raw.Preview.SceneID {
-				known = true
-				break
-			}
-		}
-		if !known {
-			return Feed{}, scenesErr("preview scene %q is unknown", raw.Preview.SceneID)
-		}
+		// The scene may be an unpublished draft: the feed only lists published
+		// scenes, but the builder can preview a draft. Rejecting it would
+		// discard the whole feed, so the id is not checked against Scenes.
 		widgets, err := validateWidgets(raw.Preview.Widgets)
 		if err != nil {
 			return Feed{}, err
 		}
-		feed.Preview = &Preview{SceneID: raw.Preview.SceneID, Until: raw.Preview.Until, Widgets: widgets}
+		feed.Preview = &Preview{SceneID: raw.Preview.SceneID, Name: strings.TrimSpace(raw.Preview.Name), Until: raw.Preview.Until, Widgets: widgets}
 	}
 	return feed, nil
 }

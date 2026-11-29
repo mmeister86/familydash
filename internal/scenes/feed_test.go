@@ -240,9 +240,6 @@ func TestParseInvalid(t *testing.T) {
 				map[string]any{"id": "p1", "type": "clock", "x": 0, "y": 0, "w": 13, "h": 4},
 			}
 		}, "exceeds"},
-		{"previewUnknownScene", func(t *testing.T, feed map[string]any) {
-			feed["preview"].(map[string]any)["sceneId"] = "nope"
-		}, "unknown"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -256,6 +253,18 @@ func TestParseInvalid(t *testing.T) {
 				t.Errorf("error %q should contain %q", err, tc.wantErr)
 			}
 		})
+	}
+}
+
+func TestParseAcceptsPreviewOfUnpublishedScene(t *testing.T) {
+	feed := feedMap(t)
+	feed["preview"].(map[string]any)["sceneId"] = "draft-not-in-feed"
+	got, err := ParseScenesFeed(feedBytes(t, feed))
+	if err != nil {
+		t.Fatalf("preview of an unpublished draft must not reject the feed: %v", err)
+	}
+	if got.Preview == nil || got.Preview.SceneID != "draft-not-in-feed" {
+		t.Errorf("preview = %+v", got.Preview)
 	}
 }
 

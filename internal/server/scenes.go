@@ -56,6 +56,9 @@ func (s *Server) resolveScene(now time.Time, override string) scenePayload {
 	if preview := feed.Preview; preview != nil && preview.Until > now.UnixMilli() {
 		until := time.UnixMilli(preview.Until).In(s.cfg.Location)
 		name, kind, palette := preview.SceneID, "layout", ""
+		if preview.Name != "" {
+			name = preview.Name
+		}
 		for _, candidate := range feed.Scenes {
 			if candidate.ID == preview.SceneID {
 				name, kind, palette = candidate.Name, candidate.Kind, paletteFor(candidate, now)
