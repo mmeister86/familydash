@@ -13,6 +13,7 @@ const EL = {
   calendars: "calendars",
   dayband: "dayband",
   week: "week",
+  tasks: "tasks",
 };
 
 // resolveLayout places feed widgets onto the grid.

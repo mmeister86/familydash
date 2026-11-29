@@ -23,6 +23,7 @@ const (
 	WidgetCalendars WidgetType = "calendars"
 	WidgetDayband   WidgetType = "dayband"
 	WidgetWeek      WidgetType = "week"
+	WidgetTasks     WidgetType = "tasks"
 )
 
 // WidgetDef pins one catalog entry: the type and its minimum tile size.
@@ -42,6 +43,7 @@ var Catalog = []WidgetDef{
 	{Type: WidgetCalendars, MinW: 6, MinH: 4},
 	{Type: WidgetDayband, MinW: 8, MinH: 4},
 	{Type: WidgetWeek, MinW: 6, MinH: 5},
+	{Type: WidgetTasks, MinW: 4, MinH: 4},
 }
 
 // Lookup returns the catalog entry for a type string.

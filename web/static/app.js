@@ -520,6 +520,56 @@ function renderWeek(d) {
   return true;
 }
 
+// ------------------------------------------------------------------ tasks tile
+
+// Tasks per person in a tile of its own (works without school, e.g. on
+// weekends). Status is colour plus mark: overdue red with "(!)", due today
+// bold, waiting for a parent muted with a half-filled box, done struck through.
+const TASK_SVG = (half) => `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.4" y="1.4" width="17.2" height="17.2" rx="3.6"/>${half ? `<path class="half" d="M10 1.4H5a3.6 3.6 0 0 0-3.6 3.6v10a3.6 3.6 0 0 0 3.6 3.6h5z"/>` : ""}<path class="tick" d="M6.2 10.4l2.5 2.5 5.1-5.6"/></svg>`;
+
+function taskRow(t) {
+  return `<div class="todo ${t.state}">
+    <span class="box">${TASK_SVG(t.state === "waiting")}</span>
+    <span class="what"><span class="t">${esc(t.title)}</span>${t.state === "overdue" ? `<span class="bang"> (!)</span>` : ""}</span>
+    <span class="pts">${t.points ? `${esc(t.points)} ★` : ""}</span>
+  </div>`;
+}
+
+// Returns whether the tile has anything to show (otherwise it hands over to its fallback).
+function renderTasks(d, widgets) {
+  const el = $("tasks");
+  const tile = widgets.find((w) => w.type === "tasks");
+  const list = d.todos;
+  if (!tile || !list) { el.innerHTML = ""; return false; }
+  const now = new Date();
+  const { groups, total, done } = taskGroups({
+    tasks: list.tasks, tomorrow: list.tomorrow, people: list.people, today: ymd(now), same: sameKid,
+  });
+  if (!total) { el.innerHTML = ""; return false; }
+  const shape = tasksShape(tile.w);
+  const kids = groups.filter((g) => !g.family).length;
+  const plate = (g) => {
+    const c = safeColor(g.color, "var(--text)");
+    const on = c.startsWith("var(") ? "var(--panel)" : inkOn(c);
+    return `<span class="tk-plate" style="--c:${esc(c)};--on:${esc(on)}">${esc(g.name)}${g.points ? `<i>${esc(g.points)} ★</i>` : ""}</span>`;
+  };
+  const col = (g) => {
+    const { shown, more } = fitTasks(g.tasks, TASK_ROWS[shape]);
+    const tm = g.tomorrow.slice(0, TASK_TOMORROW_ROWS);
+    return `<div class="tk-col${g.family ? " fam" : ""}">${plate(g)}
+      ${shown.map(taskRow).join("")}
+      ${more ? `<div class="more">+ ${more} weitere</div>` : ""}
+      ${!g.tasks.length ? `<div class="empty">Keine Aufgaben</div>` : !g.tasks.some((t) => t.state !== "done") ? `<div class="empty">Alles erledigt 🎉</div>` : ""}
+      ${tm.length ? `<div class="tk-tm"><div class="sub-h">Morgen</div>${tm.map(taskRow).join("")}</div>` : ""}
+    </div>`;
+  };
+  const cols = shape === "wide" ? groups.length : Math.max(1, shape === "square" ? kids : 1);
+  el.dataset.shape = shape;
+  el.innerHTML = `<div class="tk-head"><b>Aufgaben</b><span><span class="tk-date">${esc(fmt.longDate.format(now))} · </span>${done} von ${total} erledigt</span></div>
+    <div class="tk-grid" style="--n:${cols}">${groups.map(col).join("")}</div>`;
+  return true;
+}
+
 // ------------------------------------------------------------------ school lunch (VielfaltMenü)
 
 const MEAL_DAYS = 2;     // delivery days shown per child
@@ -1030,6 +1080,7 @@ function render() {
     safely("photos", () => slideshow.set(d.photos));
     const hasDayband = safely("dayband", () => renderDayband(d), false);
     const hasWeek = safely("week", () => renderWeek(d), false);
+    const hasTasks = safely("tasks", () => renderTasks(d, widgets), false);
     const hasSchool = safely("school", () => renderSchoolRow(d, school?.props?.mode || "full", school?.props?.mealDay), false);
     const hasNews = safely("news", () => renderNews(d.news), false);
     const hasPhotos = safely("photos", () => slideshow.has(), false);
@@ -1039,7 +1090,7 @@ function render() {
     const list = d.shopping;
     const hasShopping = !shoppingFallback || !list || (list.items || []).length > 0 || !!list.error;
     const visible = safely("scene", () => applyScene(sc, widgets, {
-      briefing: !!brief, school: hasSchool, dayband: hasDayband, week: hasWeek, news: hasNews, photos: hasPhotos,
+      briefing: !!brief, school: hasSchool, dayband: hasDayband, week: hasWeek, tasks: hasTasks, news: hasNews, photos: hasPhotos,
       clock: true, shopping: hasShopping, calendars: true,
     }), new Set());
     safely("photos", () => (visible.has("photos") && hasPhotos ? slideshow.start() : slideshow.stop()));

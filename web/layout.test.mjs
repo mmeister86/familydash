@@ -5,7 +5,7 @@ import assert from "node:assert";
 const src = readFileSync(new URL("./static/layout.js", import.meta.url), "utf8");
 const { resolveLayout, briefingKind, scenePayloadChanged, EL } = new Function(`${src}; return { resolveLayout, briefingKind, scenePayloadChanged, EL };`)();
 
-const allTypes = ["clock", "shopping", "briefing", "news", "photos", "school", "calendars", "dayband", "week"];
+const allTypes = ["clock", "shopping", "briefing", "news", "photos", "school", "calendars", "dayband", "week", "tasks"];
 const allShown = Object.fromEntries(allTypes.map((t) => [t, true]));
 
 // basic placement, rest hidden
@@ -19,7 +19,7 @@ const allShown = Object.fromEntries(allTypes.map((t) => [t, true]));
     { type: "clock", x: 0, y: 0, w: 12, h: 4, narrow: false, flat: false },
     { type: "news", x: 0, y: 4, w: 6, h: 5, narrow: false, flat: false },
   ]);
-  assert.deepStrictEqual(got.hidden.sort(), ["shopping", "briefing", "photos", "school", "calendars", "dayband", "week"].sort());
+  assert.deepStrictEqual(got.hidden.sort(), ["shopping", "briefing", "photos", "school", "calendars", "dayband", "week", "tasks"].sort());
   assert.deepStrictEqual(got.unknown, []);
   assert.strictEqual(EL["clock"], "clock-card");
   assert.strictEqual(EL["photos"], "photo-frame");

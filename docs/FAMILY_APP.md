@@ -190,7 +190,7 @@ on `SCENE_*` and built-in layouts.
     "start": { "schoolDay": "06:45", "weekend": "07:30" }, // "HH:MM" or null = off
     "palette": "paper", // optional "paper|board" (layout scenes only; ignored on night)
     "widgets": [{
-      "id": "w1", "type": "clock|shopping|briefing|news|photos|school|calendars|dayband|week",
+      "id": "w1", "type": "clock|shopping|briefing|news|photos|school|calendars|dayband|week|tasks",
       "x": 0, "y": 0, "w": 12, "h": 4,
       "props": { "wide": true, "hints": true }, // per type; omitted when empty
       "fallback": "shopping", // optional: shown when the widget is empty
@@ -201,7 +201,7 @@ on `SCENE_*` and built-in layouts.
 ```
 
 Widget catalog (minimum size in grid columns x rows): clock 4x3, shopping 4x2, briefing 4x4, news 4x3, photos 4x4,
-school 6x4, calendars 6x4, dayband 8x4, week 6x5. A tile at most two rows tall is `flat` (the shopping tile then
+school 6x4, calendars 6x4, dayband 8x4, week 6x5, tasks 4x4. A tile at most two rows tall is `flat` (the shopping tile then
 renders as a one-row strip).
 
 The built-in default `afternoon` scene (start 14:00, palette `paper`) is: clock 12x3 at y=0 (`wide: true`,

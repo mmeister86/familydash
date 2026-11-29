@@ -277,7 +277,7 @@ The board changes its layout with the time of day:
 Morning and evening put the clock on the left and the weather (with its picture) on the right, across the full width;
 day uses a compact card with the picture behind clock and weather; the afternoon clock is wide and short (12x3).
 
-The wall comes in two palettes, `paper` (light, default) and `board` (dark; the built-in evening scene). Scenes from the family app pick one with `palette`. Besides the older tiles there are `dayband` (one time axis for weather and all people) and `week` (days as rows, calendars as columns). The Bring! tile flows its items as text and turns into a single strip when it is at most two grid rows tall (minimum 4x2).
+The wall comes in two palettes, `paper` (light, default) and `board` (dark; the built-in evening scene). Scenes from the family app pick one with `palette`. Besides the older tiles there are `dayband` (one time axis for weather and all people) and `week` (days as rows, calendars as columns). `tasks` shows the family app's to-dos on a tile of its own (one section per child plus "Alle"; stacked, side by side or one column per person depending on the tile width, minimum 4x4), so tasks also have a place on weekends without school. The Bring! tile flows its items as text and turns into a single strip when it is at most two grid rows tall (minimum 4x2).
 
 Try a scene on your laptop with `http://<unraid-ip>:8095/?scene=evening`. Each scene is a list of widgets with grid
 positions (the built-in ones live in `internal/scenes/defaults.go`, the family app can supply its own); `web/static/layout.js`

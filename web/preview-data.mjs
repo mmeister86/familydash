@@ -29,6 +29,23 @@ export const demoScenes = {
     widget("week", "week", 0, 15, 12, 7),
     widget("shopping", "shopping", 0, 22, 12, 2),
   ],
+  // tasks tile in its three shapes (weekend use: no school widget needed)
+  "tasks-square": [
+    widget("clock", "clock", 0, 0, 12, 4, { wide: true, hints: false }),
+    widget("tasks", "tasks", 0, 4, 6, 6),
+    widget("shopping", "shopping", 6, 4, 6, 6),
+    widget("calendars", "calendars", 0, 10, 12, 8),
+  ],
+  "tasks-tall": [
+    widget("clock", "clock", 0, 0, 12, 4, { wide: true, hints: false }),
+    widget("tasks", "tasks", 0, 4, 4, 12),
+    widget("calendars", "calendars", 4, 4, 8, 12),
+  ],
+  "tasks-wide": [
+    widget("clock", "clock", 0, 0, 12, 4, { wide: true, hints: false }),
+    widget("tasks", "tasks", 0, 4, 12, 7),
+    widget("calendars", "calendars", 0, 11, 12, 8),
+  ],
   evening: [
     widget("clock", "clock", 0, 0, 12, 5, { wide: true, hints: false }),
     widget("briefing", "briefing", 0, 5, 6, 6, { kind: "tomorrow" }),
@@ -44,6 +61,9 @@ const SCENE_META = {
   afternoon: ["Nachmittag", "layout", "14:00", "19:00"],
   evening: ["Abend", "layout", "19:00", "21:30"],
   night: ["Nacht", "kind-night", "21:30", "06:45"],
+  "tasks-square": ["Aufgaben (quadratisch)", "layout", "10:00", "14:00"],
+  "tasks-tall": ["Aufgaben (hochkant)", "layout", "10:00", "14:00"],
+  "tasks-wide": ["Aufgaben (quer)", "layout", "10:00", "14:00"],
 };
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -208,8 +228,18 @@ export function demoDashboard(now, opts = {}) {
     { id: "t3", title: "Tisch decken", who: "Hannah", points: 3 },
     { id: "t4", title: "15 Minuten lesen", who: "Hannah", points: 5 },
     { id: "t5", title: "Ranzen packen", who: "Hannah", points: 2, pending: true },
+    { id: "t6", title: "Geige üben", who: "Lukas", points: 3, done: true },
+    { id: "t7", title: "Altpapier wegbringen", who: "Lukas", deadline: ymd(-1) },
+    { id: "t8", title: "Auto saugen", points: 5, deadline: ymd(0) },
+    { id: "t9", title: "Garten harken", points: 4 },
   ];
-  const todos = { name: "Aufgaben", source: "familyapp", tasks, pending: 2, updatedAt: iso(now) };
+  const tomorrow = [{ id: "m1", title: "Wäsche falten" }, { id: "m2", title: "Hannah: Hamster füttern" }];
+  const people = [
+    { slug: "lukas", name: "Lukas", role: "child", color: "#7FB7E6", points: 12 },
+    { slug: "hannah", name: "Hannah", role: "child", color: "#F2A7B8", points: 9 },
+    { slug: "mama", name: "Mama", role: "parent", points: 0 },
+  ];
+  const todos = { name: "Aufgaben", source: "familyapp", tasks, tomorrow, people, pending: 2, updatedAt: iso(now) };
 
   // --- bins
   const waste = [{ name: "Gelbe Tonne", color: "#E5C100", dates: [ymd(1), ymd(15)] }];

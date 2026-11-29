@@ -16,6 +16,7 @@ func TestCatalog(t *testing.T) {
 		{Type: WidgetCalendars, MinW: 6, MinH: 4},
 		{Type: WidgetDayband, MinW: 8, MinH: 4},
 		{Type: WidgetWeek, MinW: 6, MinH: 5},
+		{Type: WidgetTasks, MinW: 4, MinH: 4},
 	}
 	if len(Catalog) != len(want) {
 		t.Fatalf("catalog = %d entries, want %d", len(Catalog), len(want))
