@@ -101,11 +101,12 @@ function renderWeather(w, hints = []) {
 // ------------------------------------------------------------------ weather picture
 
 // The clock card shows a photo matching the weather (WEATHER_BG_DIR, the
-// server picks the file); without one it is the plain sheet.
+// server picks the file); without one, or with the clock setting photo:false,
+// it is the plain sheet.
 
-function renderWeatherBg(d) {
+function renderWeatherBg(d, on = true) {
   const card = $("clock-card"), bg = $("wx-bg");
-  const url = d.weatherBg ? `weather-bg/${encodeURIComponent(d.weatherBg.name)}?v=${d.weatherBg.v}` : "";
+  const url = on && d.weatherBg ? `weather-bg/${encodeURIComponent(d.weatherBg.name)}?v=${d.weatherBg.v}` : "";
   if (bg.dataset.url === url) return;
   bg.dataset.url = url;
   if (!url) { bg.style.backgroundImage = ""; card.classList.remove("wx-photo"); return; }
@@ -1099,7 +1100,7 @@ function render() {
         ? weatherHints(d.weather, ymd(new Date()), 7, 16).filter(([ic]) => ic !== "👍") : [];
       renderWeather(d.weather, hints);
     });
-    safely("weather background", () => renderWeatherBg(d));
+    safely("weather background", () => renderWeatherBg(d, widgetProp(widgets, "clock", "photo") !== false));
     safely("night", () => renderNight(d));
     safely("waste", () => renderWaste(d.waste));
     safely("shopping", () => renderShopping(d.shopping));

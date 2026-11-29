@@ -14,8 +14,9 @@ for (const f of fonts) {
 
 assert.ok(css.includes('html[data-palette="board"]'), "board palette selector");
 const lower = css.toLowerCase();
-const paper = ["#E6ECE5", "#FAFCF8", "#14211B", "#55645B", "#93A097", "#CDD7CE", "#C4372C", "#8F5B00", "#2F7FD1", "#E0A000", "#2E9E6B", "#FFE9A8", "#4A3600"];
-const board = ["#101D17", "#192A22", "#E8EDE4", "#9BAA9F", "#62746A", "#2A3F34", "#FF7B6B", "#F2B705", "#6FB2F2", "#46C28E", "#4A3B0C", "#FFE39A"];
+const paper = ["#E9EDF3", "#FFFFFF", "#141A23", "#566173", "#96A0B0", "#D5DCE6", "#2463D6", "#C4372C", "#8F5B00", "#2F7FD1", "#E0A000", "#2E9E6B", "#FFE9A8", "#4A3600"];
+// board is the classic dark look the family asked to keep
+const board = ["#0E1116", "#161B22", "#E8ECF1", "#8A94A6", "#5A6475", "#262D38", "#4F8EF7", "#F76C5E", "#F2B53A", "#5AA9F7", "#F7C548", "#46C28E"];
 for (const v of [...paper, ...board]) assert.ok(lower.includes(v.toLowerCase()), `palette value ${v}`);
 
 const start = css.indexOf("/* night:start */");
@@ -27,5 +28,6 @@ for (const m of outside.matchAll(/letter-spacing:\s*(-?[\d.]+)em/g)) {
   assert.ok(parseFloat(m[1]) <= 0.03, `letter-spacing ${m[1]}em too large`);
 }
 
-for (const old of ["#0E1116", "#161B22", "#4F8EF7"]) assert.ok(!lower.includes(old.toLowerCase()), `old value ${old} gone`);
+// the green-tinted redesign palettes are gone
+for (const old of ["#E6ECE5", "#FAFCF8", "#14211B", "#101D17", "#192A22"]) assert.ok(!lower.includes(old.toLowerCase()), `old value ${old} gone`);
 console.log("theme.test.mjs ok");

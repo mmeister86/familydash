@@ -332,6 +332,7 @@ photos, put JPEGs into the weather folder – with `-v /mnt/user/appdata/familyd
 Optional night variants: `<name>-nacht.jpg`, e.g. `regen-nacht.jpg`. Lookup order at night: `regen-nacht` → `nacht` → `regen` → `standard`;
 by day: `regen` → `standard`; then the gradient. Lowercase names without umlauts; `.jpeg`, `.webp` and `.png` work too.
 About 1600 px wide and under 500 KB is plenty. The picture is darkened for legible text – calm skies work best. New files show up with the next poll.
+Per scene the picture can be switched off in the family app (clock tile → "Hintergrundbild", feed setting `photo: false`).
 
 ### News
 

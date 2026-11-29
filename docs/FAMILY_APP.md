@@ -208,6 +208,10 @@ The built-in default `afternoon` scene (start 14:00, palette `paper`) is: clock 
 `hints: false`), dayband 12x4 at y=3, school 12x8 at y=7 (`mode: "full"`, `mealDay: "today"`), week 12x7 at y=15,
 shopping 12x2 at y=22; widget ids equal their types. The family app seeds the same values.
 
+The clock setting `photo` is optional and additive: `false` hides the weather picture behind the tile, absent or
+`true` shows it (when `WEATHER_BG_DIR` has one). A wall older than this setting rejects a feed that carries it, so
+roll out the wall first.
+
 `palette` is optional and additive: an older family app sends none. Without it the wall derives the palette from
 the scene's start hour ("board" from 18:00 until 05:59, "paper" otherwise) and reports it as `scene.palette`.
 
