@@ -2,16 +2,17 @@
 @font-face { font-family: "SofiaC"; src: url(fonts/sofia-sans-condensed.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
 @font-face { font-family: "SofiaX"; src: url(fonts/sofia-sans-extra-condensed.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
 
-/* palette "paper" (default); app.js sets data-palette on <html> from the scene */
+/* palette "paper" (default): the light sibling of the classic look; app.js
+   sets data-palette on <html> from the scene */
 :root {
-  --bg: #E6ECE5;
-  --panel: #FAFCF8;
+  --bg: #E9EDF3;
+  --panel: #FFFFFF;
   --panel-2: color-mix(in srgb, var(--text) 6%, var(--panel));
-  --line: #CDD7CE;
-  --text: #14211B;
-  --muted: #55645B;
-  --faint: #93A097;
-  --accent: var(--text); /* emphasis is weight, not a colour */
+  --line: #D5DCE6;
+  --text: #141A23;
+  --muted: #566173;
+  --faint: #96A0B0;
+  --accent: #2463D6;
   --warn: #8F5B00;
   --danger: #C4372C;
   --sun: #E0A000;
@@ -19,26 +20,27 @@
   --good: #2E9E6B;
   --notice: #FFE9A8;
   --notice-ink: #4A3600;
-  --radius: 6px;
+  --radius: 18px;
   --gap: clamp(10px, 1.1vmax, 24px);
   /* the wall display hangs in portrait: size text from the short edge */
   font-size: clamp(13px, 1.62vmin, 24px);
 }
-/* palette "board": the dark evening look */
+/* palette "board": the classic dark look (blue-grey, blue accent) */
 html[data-palette="board"] {
-  --bg: #101D17;
-  --panel: #192A22;
-  --line: #2A3F34;
-  --text: #E8EDE4;
-  --muted: #9BAA9F;
-  --faint: #62746A;
-  --warn: #F2B705;
-  --danger: #FF7B6B;
-  --sun: #E0A000;
-  --rain: #6FB2F2;
+  --bg: #0E1116;
+  --panel: #161B22;
+  --line: #262D38;
+  --text: #E8ECF1;
+  --muted: #8A94A6;
+  --faint: #5A6475;
+  --accent: #4F8EF7;
+  --warn: #F2B53A;
+  --danger: #F76C5E;
+  --sun: #F7C548;
+  --rain: #5AA9F7;
   --good: #46C28E;
-  --notice: #4A3B0C;
-  --notice-ink: #FFE39A;
+  --notice: color-mix(in srgb, var(--warn) 14%, transparent);
+  --notice-ink: var(--warn);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,6 +111,7 @@ body.night-has-bg .n-date { color: rgba(232, 236, 241, 0.42); }
 
 .panel {
   background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.1rem 1.25rem;
   min-height: 0;
@@ -150,6 +153,7 @@ h2 {
   justify-content: flex-end;
   isolation: isolate;
   background: none;
+  border: 0;
   padding: 0 0.35rem;
 }
 /* above the photo layer; .cc-clock is display:contents in the wide layout, so its children carry this themselves */
@@ -278,7 +282,15 @@ h2 {
 
 /* ---------- AI card (briefing / outlook) */
 .panel.briefing { display: flex; flex-direction: column; }
-.briefing .spark { color: var(--text); font-size: 1.05rem; line-height: 1; }
+/* a soft accent glow marks what the model wrote; the rule-based fallback stays plain */
+.panel.briefing.ai {
+  background:
+    radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, #A77BF3 12%, transparent), transparent 65%),
+    var(--panel);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.briefing .spark { color: var(--accent); font-size: 1.05rem; line-height: 1; }
 .panel.briefing:not(.ai) .spark { color: var(--muted); }
 .brief-headline { font-family: "SofiaC", sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1.25; margin: -0.15rem 0 0.5rem; }
 .brief-items { min-height: 0; }
@@ -308,7 +320,7 @@ h2 {
   line-height: 1.25;
   color: var(--notice-ink);
   background: var(--notice);
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 0.4rem 0.65rem;
   margin-bottom: 0.45rem;
 }
@@ -328,6 +340,7 @@ h2 {
 .lesson .info { display: block; color: var(--muted); font-size: 1.05rem; line-height: 1.3; }
 .lesson.past, .lesson.past .t, .lesson.past .room, .lesson.past .info { color: var(--faint); }
 .lesson.now .s, .lesson.next .s, .lesson.next .t, .lesson.next .room { color: var(--text); font-weight: 800; }
+.lesson.now .s, .lesson.next .s { color: var(--accent); }
 .lesson.cancelled .s { text-decoration: line-through; text-decoration-thickness: 2px; }
 .st { font-style: normal; font-weight: 700; font-size: 1.15rem; margin-left: 0.45rem; white-space: nowrap; color: var(--muted); }
 .st.off { color: var(--danger); }
@@ -349,7 +362,7 @@ h2 {
 .entry.wide { grid-template-columns: 8.6rem 1fr; }
 .entry b { font-weight: 700; }
 .entry.exam .when, .entry.soon .when { color: var(--danger); font-weight: 700; }
-.entry.today .when { color: var(--text); font-weight: 700; }
+.entry.today .when { color: var(--accent); font-weight: 700; }
 .entry .x { color: var(--muted); }
 
 /* one card per child: the name plate sits flush in the top-left corner, the
@@ -366,7 +379,7 @@ h2 {
   line-height: 3.3rem;
   letter-spacing: 0.02em;
   padding: 0 1.25rem 0 1.15rem;
-  border-radius: 0 0 6px 0;
+  border-radius: 0 0 12px 0;
   white-space: nowrap;
   min-width: 0;
   overflow: hidden;
@@ -394,7 +407,7 @@ h2 {
   font-family: "SofiaC", sans-serif;
 }
 .meal .when { color: var(--muted); font-size: 1.25rem; font-weight: 500; white-space: nowrap; }
-.meal.today .when { color: var(--text); }
+.meal.today .when { color: var(--accent); }
 .meal .what { min-width: 0; }
 .meal .dish {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -414,6 +427,7 @@ h2 {
   grid-auto-columns: minmax(0, 1fr);
   gap: 0;
   background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   min-height: 0;
   overflow: hidden;
@@ -430,7 +444,7 @@ h2 {
   color: var(--muted);
   margin-bottom: 0.35rem;
 }
-.cday.today .cday-h { color: var(--text); }
+.cday.today .cday-h { color: var(--accent); }
 .cday-h span { font-weight: 400; margin-left: 0.3rem; color: var(--faint); }
 
 .allday { margin-bottom: 0.3rem; font-family: "SofiaC", sans-serif; }
@@ -494,6 +508,7 @@ h2 {
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--panel);
+  border: 1px solid var(--line);
 }
 .photo-frame .ph {
   position: absolute;
@@ -530,7 +545,7 @@ body.status-alert { --status-h: 2.8rem; }
 .status .kuma { margin-right: auto; display: flex; gap: 1.2rem; overflow: hidden; }
 .status .k-ok { color: var(--muted); } /* the 🟢 carries the status, the name stays calm */
 .status .k-pending { color: var(--warn); }
-.status .k-maint { color: var(--text); }
+.status .k-maint { color: var(--accent); }
 .status .k-down { color: var(--danger); font-weight: 600; }
 .status .k-unknown { color: var(--faint); }
 /* one entry per service: "🟢 Unraid / 🟢 Internet / 🟢 Jellyfin" */
@@ -615,9 +630,9 @@ body.status-alert .status .k-down { color: var(--danger); }
 }
 .nowline {
   position: absolute; left: calc(7.55rem + (100% - 7.55rem) * var(--now)); top: 1.5rem; bottom: 0.1rem;
-  width: 0.2rem; margin-left: -0.1rem; background: var(--text); border-radius: 2px; box-shadow: 0 0 0 0.2rem var(--panel);
+  width: 0.2rem; margin-left: -0.1rem; background: var(--accent); border-radius: 2px; box-shadow: 0 0 0 0.2rem var(--panel);
 }
-.nowline::before { content: ""; position: absolute; top: -0.2rem; left: -0.3rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--text); }
+.nowline::before { content: ""; position: absolute; top: -0.2rem; left: -0.3rem; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--accent); }
 
 /* ---------- week matrix: days as rows, calendar columns as columns */
 .week .wgrid { display: grid; grid-auto-rows: min-content; align-content: start; }
@@ -628,7 +643,7 @@ body.status-alert .status .k-down { color: var(--danger); }
 .week .wgrid > .day { padding-left: 1.25rem; font: 400 1.15rem/1.2 "SofiaC", sans-serif; color: var(--muted); white-space: nowrap; }
 .week .day b { font: 800 1.45rem/1.15 "SofiaC", sans-serif; color: var(--text); margin-right: 0.4rem; }
 .week .day.free, .week .day.free b { color: var(--danger); }
-.week .is-today { background: color-mix(in srgb, var(--text) 6%, var(--panel)); }
+.week .is-today { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
 .week .ev { display: grid; grid-template-columns: 3.3rem 1fr; column-gap: 0.45rem; font: 600 1.3rem/1.2 "SofiaC", sans-serif; }
 .week .ev + .ev { margin-top: 0.3rem; }
 .week .ev .t { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -653,7 +668,7 @@ body.status-alert .status .k-down { color: var(--danger); }
 .tasks .tk-plate {
   display: inline-block; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   background: var(--c); color: var(--on); font: 800 1.45rem/1.9rem "SofiaX", sans-serif; letter-spacing: 0.02em;
-  padding: 0 0.8rem; border-radius: 6px; margin-bottom: 0.35rem;
+  padding: 0 0.8rem; border-radius: 8px; margin-bottom: 0.35rem;
 }
 .tasks .tk-plate i { font-style: normal; font-weight: 700; margin-left: 0.6rem; display: none; }
 .tasks[data-shape="wide"] .tk-plate i { display: inline; }
