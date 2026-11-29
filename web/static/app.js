@@ -1033,9 +1033,14 @@ function render() {
     const hasSchool = safely("school", () => renderSchoolRow(d, school?.props?.mode || "full", school?.props?.mealDay), false);
     const hasNews = safely("news", () => renderNews(d.news), false);
     const hasPhotos = safely("photos", () => slideshow.has(), false);
+    // An empty list only counts as empty when the tile has a fallback to hand
+    // its place to; without one it keeps showing "Nichts zu kaufen".
+    const shoppingFallback = widgets.some((w) => w.type === "shopping" && w.fallback);
+    const list = d.shopping;
+    const hasShopping = !shoppingFallback || !list || (list.items || []).length > 0 || !!list.error;
     const visible = safely("scene", () => applyScene(sc, widgets, {
       briefing: !!brief, school: hasSchool, dayband: hasDayband, week: hasWeek, news: hasNews, photos: hasPhotos,
-      clock: true, shopping: true, calendars: true,
+      clock: true, shopping: hasShopping, calendars: true,
     }), new Set());
     safely("photos", () => (visible.has("photos") && hasPhotos ? slideshow.start() : slideshow.stop()));
     safely("weather", () => {
