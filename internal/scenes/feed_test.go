@@ -292,3 +292,32 @@ func TestParsePalette(t *testing.T) {
 		t.Errorf("err = %v, want unknown palette \"neon\"", err)
 	}
 }
+
+func TestParseClockPhoto(t *testing.T) {
+	feed := feedMap(t)
+	morningWidget := func(t *testing.T, feed map[string]any, id string) map[string]any {
+		return findWidget(t, findScene(t, feed, "morning"), id)
+	}
+	parsed, err := ParseScenesFeed(feedBytes(t, feed))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := parsed.Scenes[0].Widgets[0].Props; p == nil || p.Photo != nil {
+		t.Errorf("clock without photo setting = %+v, want Photo nil (picture on)", p)
+	}
+
+	widgetProps(morningWidget(t, feed, "w1"))["photo"] = false
+	parsed, err = ParseScenesFeed(feedBytes(t, feed))
+	if err != nil {
+		t.Fatalf("photo:false on the clock must parse: %v", err)
+	}
+	if p := parsed.Scenes[0].Widgets[0].Props; p == nil || p.Photo == nil || *p.Photo {
+		t.Errorf("clock props = %+v, want photo:false", p)
+	}
+
+	delete(widgetProps(morningWidget(t, feed, "w1")), "photo")
+	widgetProps(morningWidget(t, feed, "w2"))["photo"] = false
+	if _, err = ParseScenesFeed(feedBytes(t, feed)); err == nil || !strings.Contains(err.Error(), "unknown setting") {
+		t.Errorf("photo on a briefing: err = %v, want unknown setting", err)
+	}
+}

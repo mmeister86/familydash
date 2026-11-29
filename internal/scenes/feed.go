@@ -32,6 +32,7 @@ type Start struct {
 type WidgetProps struct {
 	Wide    *bool  `json:"wide,omitempty"`
 	Hints   *bool  `json:"hints,omitempty"`
+	Photo   *bool  `json:"photo,omitempty"` // clock: weather picture behind the tile; absent means on
 	Kind    string `json:"kind,omitempty"`
 	Mode    string `json:"mode,omitempty"`
 	MealDay string `json:"mealDay,omitempty"`
@@ -234,7 +235,7 @@ func validateStart(sceneID string, start Start) error {
 }
 
 var allowedProps = map[string][]string{
-	"clock":    {"wide", "hints"},
+	"clock":    {"wide", "hints", "photo"},
 	"briefing": {"kind"},
 	"school":   {"mode", "mealDay"},
 }

@@ -195,6 +195,10 @@ func cloneWidgets(in []Widget) []Widget {
 				hints := *widget.Props.Hints
 				props.Hints = &hints
 			}
+			if widget.Props.Photo != nil {
+				photo := *widget.Props.Photo
+				props.Photo = &photo
+			}
 			dup.Props = &props
 		}
 		out[i] = dup
