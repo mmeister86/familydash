@@ -156,11 +156,22 @@ h2 {
   border: 0;
   padding: 0 0.35rem;
 }
+/* stacked: clock and date get the height weather, waste and forecast leave over, so the clock never overflows the tile */
+.cc-clock {
+  container-type: size;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  position: relative;
+  z-index: 1;
+}
 /* above the photo layer; .cc-clock is display:contents in the wide layout, so its children carry this themselves */
 .time, .dateblock, .cc-weather { position: relative; z-index: 1; }
 .time {
   font-family: "SofiaX", sans-serif;
-  font-size: min(50cqh, 46cqw);
+  font-size: max(3rem, min(calc((100cqh - 2.8rem) / 0.85), 46cqw)); /* 2.8rem: date line and a little air */
   font-weight: 800;
   line-height: 0.74;
   letter-spacing: -0.01em;
@@ -231,6 +242,16 @@ h2 {
   background: linear-gradient(to bottom, rgba(10, 13, 18, 0.35), rgba(10, 13, 18, 0.7));
 }
 
+/* short half-width tile (day scene, 6x5): date beside the clock, the freed line becomes air between the blocks */
+@container (max-height: 24rem) and (min-width: 24rem) {
+  .board:not(.wide-top) .cc-clock { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .board:not(.wide-top) .time { font-size: max(3rem, min(calc((100cqh - 0.8rem) / 0.85), 31cqw)); }
+  .board:not(.wide-top) .dateblock { display: block; text-align: right; padding: 0; }
+  .board:not(.wide-top) .cc-weather { margin-top: 0.8rem; }
+  .board:not(.wide-top) .waste { margin-top: 0.7rem; }
+  .board:not(.wide-top) .wx-days { margin-top: 0.8rem; padding-top: 0.55rem; }
+}
+
 /* wide (morning, evening, 12 columns): clock left, date, weather and waste right, bottom-aligned */
 .board.wide-top .clock-card {
   display: grid;
@@ -239,7 +260,7 @@ h2 {
   column-gap: 2rem;
   align-items: end;
 }
-.board.wide-top .cc-clock { display: contents; }
+.board.wide-top .cc-clock { display: contents; container-type: normal; } /* no box: it must not answer the size queries below */
 .board.wide-top .time { grid-column: 1; grid-row: 1 / 4; font-size: min(125cqh, 29cqw); }
 .board.wide-top .dateblock { grid-column: 2; grid-row: 2; display: block; padding-bottom: 0.6rem; }
 .board.wide-top .cc-weather { grid-column: 2; grid-row: 3; padding-bottom: 0.7rem; }
@@ -253,6 +274,13 @@ h2 {
   .board.wide-top .dateblock { padding-bottom: 0.4rem; }
   .board.wide-top .wx-now { font-size: 1.5rem; }
   .board.wide-top .wx-hints { display: none; }
+}
+
+/* 12x3 (afternoon): a two-line date plus weather and waste is taller than the tile, so the date takes one line */
+@container (max-height: 13rem) {
+  .board.wide-top .dateblock { display: flex; flex-wrap: wrap; column-gap: 0.6rem; }
+  .board.wide-top .weekday, .board.wide-top .date { font-size: 2.4rem; }
+  .board.wide-top .cc-weather { padding-bottom: 0.2rem; }
 }
 
 .icon { color: var(--muted); }
@@ -572,9 +600,9 @@ body.status-alert .status .k-down { color: var(--danger); }
 .school-row[data-narrow] .panel, .calendars[data-narrow] .calcol { padding: 0.8rem 0.9rem; }
 /* narrow clock tile: the wide arrangement falls back to the stacked one */
 .board.wide-top .clock-card[data-narrow] { display: flex; flex-direction: column; }
-.board.wide-top .clock-card[data-narrow] .cc-clock { display: block; }
+.board.wide-top .clock-card[data-narrow] .cc-clock { display: flex; }
 .board.wide-top .clock-card[data-narrow] .weekday, .board.wide-top .clock-card[data-narrow] .date { font-size: 2.9rem; }
-.board.wide-top .clock-card[data-narrow] .time { font-size: min(50cqh, 46cqw); }
+.board.wide-top .clock-card[data-narrow] .time { font-size: max(3rem, min(calc((100cqh - 4rem) / 0.85), 46cqw)); }
 
 /* ---------- day band: one time axis (06-22) for the weather and every lane */
 .panel.dayband { container-type: size; padding: 0.8rem 1.25rem 0.9rem 0; }
