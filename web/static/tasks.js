@@ -7,6 +7,12 @@ function tasksShape(cols) {
   return cols >= 8 ? "wide" : cols >= 6 ? "square" : "tall";
 }
 
+// The widget whose place the tasks tile takes: its own, else one that names
+// tasks as its fallback (e.g. an empty shopping list).
+function tasksTile(widgets) {
+  return widgets.find((w) => w.type === "tasks") || widgets.find((w) => w.fallback === "tasks");
+}
+
 // Rows per section; open tasks always win over done ones.
 const TASK_ROWS = { tall: 7, square: 3, wide: 7 };
 const TASK_TOMORROW_ROWS = 2;

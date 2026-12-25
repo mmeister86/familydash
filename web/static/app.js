@@ -539,7 +539,7 @@ function taskRow(t) {
 // Returns whether the tile has anything to show (otherwise it hands over to its fallback).
 function renderTasks(d, widgets) {
   const el = $("tasks");
-  const tile = widgets.find((w) => w.type === "tasks");
+  const tile = tasksTile(widgets);
   const list = d.todos;
   if (!tile || !list) { el.innerHTML = ""; return false; }
   const now = new Date();

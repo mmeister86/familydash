@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const src = readFileSync(new URL("../web/static/tasks.js", import.meta.url), "utf8");
-const { tasksShape, taskState, fitTasks, taskGroups } = new Function(`${src}; return { tasksShape, taskState, fitTasks, taskGroups };`)();
+const { tasksShape, taskState, fitTasks, taskGroups, tasksTile } = new Function(`${src}; return { tasksShape, taskState, fitTasks, taskGroups, tasksTile };`)();
 const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 const today = "2026-11-29";
 
@@ -14,6 +14,11 @@ assert.equal(tasksShape(6), "square");
 assert.equal(tasksShape(7), "square");
 assert.equal(tasksShape(8), "wide");
 assert.equal(tasksShape(12), "wide");
+
+// the tile that can show tasks: its own widget, else one that falls back to them
+assert.equal(tasksTile([{ type: "shopping", w: 6, fallback: "tasks" }, { type: "tasks", w: 12 }]).w, 12);
+assert.equal(tasksTile([{ type: "clock", w: 12 }, { type: "shopping", w: 6, fallback: "tasks" }]).w, 6);
+assert.equal(tasksTile([{ type: "shopping", w: 6 }]), undefined);
 
 // states
 assert.equal(taskState({ done: true, pending: true }, today), "done");
